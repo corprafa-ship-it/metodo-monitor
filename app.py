@@ -1,5 +1,5 @@
 # =============================================================
-#  app.py — Dashboard Web (Flask) com autenticação por senha
+#  app.py — Dashboard Web (Flask) + Agendador 8:30 BRT
 # =============================================================
 
 from flask import (
@@ -134,6 +134,77 @@ def rodar_agora():
         return jsonify({"ok": False, "msg": str(e)}), 500
 
 
+# ───────────────────────────────────────────────────────────────
+#  AGENDADOR DIÁRIO 8:30 BRT (APScheduler)
+#  Roda o scraper automaticamente todo dia às 8:30 horário Brasília
+# ───────────────────────────────────────────────────────────────
+
+def _rodar_monitoramento_agendado():
+    """Função chamada pelo agendador todo dia às 8:30 BRT."""
+    import subprocess, sys, os, logging
+    logging.getLogger(__name__).info("[AGENDADOR] Iniciando monitoramento automático 8:30 BRT...")
+    subprocess.Popen(
+        [sys.executable, "scraper.py"],
+        cwd=os.path.dirname(os.path.abspath(__file__)),
+    )
+
+
+def _iniciar_agendador():
+    """Configura e inicia o APScheduler com job diário às 8:30 BRT."""
+    try:
+        from apscheduler.schedulers.background import BackgroundScheduler
+        import pytz
+
+        tz_brasilia = pytz.timezone("America/Sao_Paulo")
+        scheduler = BackgroundScheduler(timezone=tz_brasilia)
+        scheduler.add_job(
+            _rodar_monitoramento_agendado,
+            trigger="cron",
+            hour=8,
+            minute=30,
+            timezone=tz_brasilia,
+            id="monitor_diario",
+            replace_existing=True,
+        )
+        scheduler.start()
+
+        import logging
+        logging.getLogger(__name__).info(
+            "[AGENDADOR] ✅ Job diário agendado para 08:30 (Horário de Brasília)"
+        )
+        return scheduler
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).error(f"[AGENDADOR] Erro ao iniciar scheduler: {e}")
+        return None
+
+
+def _iniciar_keepalive(app_url: str):
+    """
+    Ping periódico (a cada 14 min) para manter o Render free tier ativo.
+    Sem isso, o servidor dorme após ~50s de inatividade e perde o agendador.
+    """
+    import threading
+    import urllib.request
+    import time
+    import logging
+
+    log = logging.getLogger(__name__)
+
+    def _ping():
+        while True:
+            time.sleep(14 * 60)  # a cada 14 minutos
+            try:
+                urllib.request.urlopen(f"{app_url}/login", timeout=10)
+                log.info("[KEEPALIVE] Ping OK — servidor ativo.")
+            except Exception as e:
+                log.warning(f"[KEEPALIVE] Ping falhou: {e}")
+
+    t = threading.Thread(target=_ping, daemon=True)
+    t.start()
+    log.info(f"[KEEPALIVE] Thread iniciada. Ping a cada 14 min em {app_url}/login")
+
+
 # ───────────────────────────────────────────
 #  INICIALIZAÇÃO
 # ───────────────────────────────────────────
@@ -143,3 +214,14 @@ if __name__ == "__main__":
     init_db()
     port = int(os.environ.get("PORT", FLASK_PORT))
     app.run(host=FLASK_HOST, port=port, debug=False)
+
+else:
+    # Quando iniciado pelo Gunicorn (Render.com)
+    import os
+    init_db()
+
+    # URL pública do Render para o keep-alive
+    _render_url = os.environ.get("RENDER_EXTERNAL_URL", "https://metodo-monitor.onrender.com")
+
+    _iniciar_agendador()
+    _iniciar_keepalive(_render_url)

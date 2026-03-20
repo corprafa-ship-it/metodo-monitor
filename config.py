@@ -2,14 +2,22 @@
 #  config.py — Configurações do Monitor de Concorrência
 # =============================================================
 
-# Número WhatsApp que receberá os alertas (com código do país)
-WHATSAPP_PHONE = "5511931399991"
+# ─────────────────────────────────────────────
+#  DESTINATÁRIOS WhatsApp (CallMeBot)
+#  Cada número precisa da sua própria apikey.
+#  Ative em: https://www.callmebot.com/blog/free-api-whatsapp-messages/
+# ─────────────────────────────────────────────
+WHATSAPP_RECIPIENTS = [
+    {"phone": "5511931399991", "apikey": "SUA_CHAVE_AQUI_1"},
+    {"phone": "5511941111717", "apikey": "SUA_CHAVE_AQUI_2"},
+]
 
-# Chave da API CallMeBot — obtenha seguindo as instruções do README
-CALLMEBOT_API_KEY = "SUA_CHAVE_AQUI"
+# Retrocompatibilidade (usado em whatsapp.py)
+WHATSAPP_PHONE = WHATSAPP_RECIPIENTS[0]["phone"]
+CALLMEBOT_API_KEY = WHATSAPP_RECIPIENTS[0]["apikey"]
 
-# Horário da verificação diária (usado no cron do VPS)
-CHECK_TIME = "08:00"  # Horário de Brasília
+# Horário da verificação diária automática (Horário de Brasília)
+CHECK_TIME = "08:30"
 
 # Sites a monitorar
 SITES = [

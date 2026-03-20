@@ -1,5 +1,6 @@
 # =============================================================
 #  whatsapp.py — Envio de mensagens via CallMeBot
+#  Suporte a múltiplos destinatários
 # =============================================================
 
 import urllib.request
@@ -7,39 +8,54 @@ import urllib.parse
 import urllib.error
 import time
 import logging
-from config import WHATSAPP_PHONE, CALLMEBOT_API_KEY
+from config import WHATSAPP_RECIPIENTS
 
 logger = logging.getLogger(__name__)
 
 
-def enviar_mensagem(texto: str) -> bool:
+def enviar_mensagem(texto: str, phone: str, apikey: str) -> bool:
     """
-    Envia uma mensagem WhatsApp via CallMeBot.
+    Envia uma mensagem WhatsApp via CallMeBot para um número específico.
     Retorna True se enviado com sucesso.
     """
-    if CALLMEBOT_API_KEY == "SUA_CHAVE_AQUI":
-        logger.warning("CallMeBot API KEY não configurada. Mensagem não enviada.")
-        print(f"[WHATSAPP - SIM. NÃO ENVIADO] {texto}")
+    if not apikey or apikey.startswith("SUA_CHAVE"):
+        logger.warning(f"CallMeBot API KEY não configurada para {phone}. Mensagem não enviada.")
+        print(f"[WHATSAPP SIMULADO → {phone}] {texto[:80]}...")
         return False
 
     texto_encoded = urllib.parse.quote(texto)
     url = (
         f"https://api.callmebot.com/whatsapp.php"
-        f"?phone={WHATSAPP_PHONE}&text={texto_encoded}&apikey={CALLMEBOT_API_KEY}"
+        f"?phone={phone}&text={texto_encoded}&apikey={apikey}"
     )
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "MetodoMonitor/1.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read().decode("utf-8", errors="ignore")
             if "Message sent" in body or resp.status == 200:
-                logger.info("WhatsApp enviado com sucesso.")
+                logger.info(f"WhatsApp enviado com sucesso para {phone}.")
                 return True
             else:
-                logger.error(f"CallMeBot resposta inesperada: {body[:200]}")
+                logger.error(f"CallMeBot resposta inesperada ({phone}): {body[:200]}")
                 return False
     except Exception as e:
-        logger.error(f"Erro ao enviar WhatsApp: {e}")
+        logger.error(f"Erro ao enviar WhatsApp para {phone}: {e}")
         return False
+
+
+def enviar_para_todos(texto: str) -> bool:
+    """
+    Envia o texto para TODOS os destinatários configurados em WHATSAPP_RECIPIENTS.
+    Aguarda 3s entre cada envio para não sobrecarregar a API.
+    """
+    sucesso_geral = True
+    for i, dest in enumerate(WHATSAPP_RECIPIENTS):
+        ok = enviar_mensagem(texto, dest["phone"], dest["apikey"])
+        if not ok:
+            sucesso_geral = False
+        if i < len(WHATSAPP_RECIPIENTS) - 1:
+            time.sleep(3)
+    return sucesso_geral
 
 
 def montar_mensagem_novos(novos: list) -> str:
@@ -77,23 +93,21 @@ def montar_mensagem_novos(novos: list) -> str:
 
 def notificar_novos(novos: list) -> bool:
     """
-    Envia notificação WhatsApp com os novos imóveis.
-    Quebra em múltiplas mensagens se necessário (limite ~4000 chars).
+    Envia notificação WhatsApp com os novos imóveis para TODOS os destinatários.
+    Quebra em múltiplas mensagens se o texto for muito longo.
     """
     if not novos:
         return True
 
-    # Mensagem principal
     msg = montar_mensagem_novos(novos)
+    LIMITE = 900  # chars por mensagem (limite seguro da CallMeBot)
 
-    # Callmebot tem limite de ~1600 chars na URL; quebramos se necessário
-    LIMITE = 900  # chars por mensagem (seguro)
     if len(msg) <= LIMITE:
-        return enviar_mensagem(msg)
+        return enviar_para_todos(msg)
 
-    # Quebrar em partes
+    # Quebrar em partes e enviar cada parte para todos
     partes = []
-    parte_atual = f"🏠 *Método Monitor* — Parte {{n}}\n\n"
+    parte_atual = ""
     for linha in msg.split("\n"):
         if len(parte_atual) + len(linha) + 1 > LIMITE:
             partes.append(parte_atual)
@@ -105,10 +119,10 @@ def notificar_novos(novos: list) -> bool:
 
     sucesso = True
     for i, parte in enumerate(partes, 1):
-        ok = enviar_mensagem(parte)
+        ok = enviar_para_todos(parte)
         if not ok:
             sucesso = False
         if i < len(partes):
-            time.sleep(3)  # aguarda entre mensagens
+            time.sleep(5)  # pausa entre partes
 
     return sucesso
