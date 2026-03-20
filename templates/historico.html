@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Histórico — Monitor Método Imóveis</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-icon">🏠</span>
+        <div>
+          <h1>Histórico de Imóveis</h1>
+          <small>Método Imóveis</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn btn-outline">← Voltar ao Painel</a>
+        <a href="/logout" class="btn btn-outline" style="border-color:#FCA5A5;color:#DC2626">🔒 Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FILTROS -->
+    <section class="section">
+      <form method="get" class="filter-bar">
+        <div class="filter-group">
+          <label>Período</label>
+          <select name="dias">
+            <option value="7" {% if dias==7 %}selected{% endif %}>Últimos 7 dias</option>
+            <option value="15" {% if dias==15 %}selected{% endif %}>Últimos 15 dias</option>
+            <option value="30" {% if dias==30 %}selected{% endif %}>Últimos 30 dias</option>
+            <option value="90" {% if dias==90 %}selected{% endif %}>Últimos 90 dias</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Site</label>
+          <select name="site">
+            <option value="">Todos</option>
+            {% for s in sites_monitorados %}
+            <option value="{{ s }}" {% if site_filtro==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+      </form>
+    </section>
+
+    <!-- TABELA -->
+    <section class="section">
+      <div class="section-header">
+        <h2>📋 Imóveis Encontrados</h2>
+        <span class="badge badge-blue">{{ imoveis|length }} resultado(s)</span>
+      </div>
+
+      {% if imoveis %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Site</th>
+              <th>Título / URL</th>
+              <th>Descoberto em</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for im in imoveis %}
+            <tr>
+              <td class="td-num">{{ loop.index }}</td>
+              <td><span class="site-chip">{{ im.site_nome }}</span></td>
+              <td>
+                <div class="td-titulo">{{ im.titulo or '—' }}</div>
+                <div class="td-url">{{ im.imovel_url | truncate(70, True, '...') }}</div>
+              </td>
+              <td class="td-date">{{ im.descoberto }}</td>
+              <td>
+                <a href="{{ im.imovel_url }}" target="_blank" class="btn-link">Ver →</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Nenhum resultado encontrado</h3>
+        <p>Tente ajustar os filtros ou rode a verificação no painel principal.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

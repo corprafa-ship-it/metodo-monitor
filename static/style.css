@@ -1,0 +1,210 @@
+/* ===================================================
+   Monitor de Concorrência — Método Imóveis
+   style.css
+=================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:    #2563EB;
+  --blue-l:  #EFF6FF;
+  --green:   #16A34A;
+  --green-l: #F0FDF4;
+  --purple:  #7C3AED;
+  --purple-l:#F5F3FF;
+  --orange:  #EA580C;
+  --orange-l:#FFF7ED;
+  --gray-50: #F9FAFB;
+  --gray-100:#F3F4F6;
+  --gray-200:#E5E7EB;
+  --gray-400:#9CA3AF;
+  --gray-600:#4B5563;
+  --gray-800:#1F2937;
+  --red:     #DC2626;
+  --shadow:  0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.05);
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* HEADER */
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: .9rem 0;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap;
+}
+.logo { display: flex; align-items: center; gap: .75rem; }
+.logo-icon { font-size: 2rem; }
+.logo h1 { font-size: 1.15rem; font-weight: 700; color: var(--gray-800); }
+.logo small { font-size: .75rem; color: var(--gray-400); }
+.header-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.date-badge {
+  background: var(--gray-100); border-radius: 20px;
+  padding: .3rem .8rem; font-size: .8rem; color: var(--gray-600);
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .5rem 1.1rem; border-radius: 8px; font-size: .85rem;
+  font-weight: 500; cursor: pointer; text-decoration: none;
+  border: 1.5px solid transparent; transition: all .15s;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1D4ED8; }
+.btn-outline { background: #fff; border-color: var(--gray-200); color: var(--gray-800); }
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+.btn-link { color: var(--blue); font-size: .82rem; font-weight: 500; text-decoration: none; }
+.btn-link:hover { text-decoration: underline; }
+
+/* STATS */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.stat-card {
+  background: #fff; border-radius: 12px; padding: 1.2rem 1.4rem;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: var(--shadow); border: 1px solid var(--gray-200);
+}
+.stat-icon { font-size: 1.8rem; }
+.stat-num { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1; }
+.stat-label { font-size: .78rem; color: var(--gray-400); margin-top: .2rem; display: block; }
+.stat-blue  .stat-num { color: var(--blue); }
+.stat-green .stat-num { color: var(--green); }
+.stat-purple.stat-num { color: var(--purple); }
+.stat-orange .stat-num { color: var(--orange); }
+
+/* SECTION */
+.section { background: #fff; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); border: 1px solid var(--gray-200); }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.section-header h2 { font-size: 1rem; font-weight: 600; }
+
+/* BADGES */
+.badge { padding: .2rem .7rem; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+.badge-blue { background: var(--blue-l); color: var(--blue); }
+.badge-green { background: var(--green-l); color: var(--green); }
+
+/* SITE GROUP */
+.site-group { margin-bottom: 1.5rem; }
+.site-group-header { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; font-size: .9rem; }
+.site-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); display: inline-block; }
+
+/* IMOVEL CARDS */
+.imoveis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .75rem; }
+.imovel-card {
+  display: flex; align-items: flex-start; gap: .75rem;
+  background: var(--gray-50); border: 1px solid var(--gray-200);
+  border-radius: 10px; padding: .9rem 1rem;
+  text-decoration: none; color: inherit;
+  transition: all .15s; position: relative; overflow: hidden;
+}
+.imovel-card:hover { border-color: var(--blue); box-shadow: 0 0 0 3px #DBEAFE; transform: translateY(-1px); }
+.new-card { border-left: 3px solid var(--green); }
+.card-badge {
+  position: absolute; top: .5rem; right: .5rem;
+  background: var(--green); color: #fff;
+  font-size: .6rem; font-weight: 700; padding: .1rem .45rem;
+  border-radius: 4px; letter-spacing: .05em;
+}
+.card-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: .1rem; }
+.card-info { flex: 1; min-width: 0; }
+.card-title { font-size: .83rem; font-weight: 500; margin-bottom: .2rem; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-url { font-size: .7rem; color: var(--gray-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-date { font-size: .68rem; color: var(--gray-400); margin-top: .25rem; }
+.card-arrow { color: var(--gray-400); font-size: 1rem; flex-shrink: 0; align-self: center; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-400); }
+.empty-icon { font-size: 3rem; margin-bottom: .75rem; }
+.empty-state h3 { font-size: 1rem; color: var(--gray-600); margin-bottom: .5rem; }
+.empty-state p { font-size: .85rem; line-height: 1.6; }
+
+/* SITES LIST */
+.sites-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.site-tag { background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: 20px; padding: .35rem .9rem; font-size: .82rem; color: var(--gray-600); }
+.site-tag-own { background: var(--blue-l); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+
+/* RANKING */
+.ranking { display: flex; flex-direction: column; gap: .6rem; }
+.ranking-row { display: flex; align-items: center; gap: .75rem; }
+.ranking-nome { width: 200px; font-size: .82rem; flex-shrink: 0; color: var(--gray-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ranking-bar-wrap { flex: 1; background: var(--gray-100); border-radius: 4px; height: 10px; overflow: hidden; }
+.ranking-bar { height: 100%; background: var(--blue); border-radius: 4px; transition: width .5s; }
+.ranking-num { width: 40px; text-align: right; font-size: .82rem; font-weight: 600; color: var(--gray-800); }
+
+/* FILTER BAR */
+.filter-bar { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.filter-group { display: flex; flex-direction: column; gap: .3rem; }
+.filter-group label { font-size: .75rem; color: var(--gray-400); font-weight: 500; }
+.filter-group select {
+  padding: .45rem .8rem; border: 1.5px solid var(--gray-200); border-radius: 8px;
+  font-size: .85rem; background: #fff; color: var(--gray-800);
+  cursor: pointer;
+}
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+.table th { background: var(--gray-50); padding: .7rem 1rem; text-align: left; font-weight: 600; color: var(--gray-600); border-bottom: 1px solid var(--gray-200); white-space: nowrap; }
+.table td { padding: .75rem 1rem; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+.table tr:hover td { background: var(--gray-50); }
+.td-num { color: var(--gray-400); width: 40px; }
+.td-titulo { font-weight: 500; color: var(--gray-800); margin-bottom: .15rem; }
+.td-url { font-size: .72rem; color: var(--gray-400); }
+.td-date { white-space: nowrap; color: var(--gray-400); font-size: .78rem; }
+.site-chip { background: var(--blue-l); color: var(--blue); border-radius: 6px; padding: .2rem .55rem; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+  background: var(--gray-800); color: #fff;
+  padding: .75rem 1.25rem; border-radius: 10px;
+  font-size: .85rem; max-width: 320px;
+  transform: translateY(100px); opacity: 0;
+  transition: all .3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--green); }
+.toast.error { background: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center; z-index: 9998;
+}
+.modal-box {
+  background: #fff; border-radius: 16px; padding: 2.5rem 3rem;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+.modal-box h3 { margin: 1rem 0 .5rem; font-size: 1.1rem; }
+.modal-box p { color: var(--gray-400); font-size: .85rem; }
+
+/* SPINNER */
+.spinner {
+  width: 40px; height: 40px; border: 4px solid var(--gray-200);
+  border-top-color: var(--blue); border-radius: 50%;
+  animation: spin 1s linear infinite; margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .imoveis-grid { grid-template-columns: 1fr; }
+  .ranking-nome { width: 130px; }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+}

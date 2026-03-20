@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monitor de Concorrência — Método Imóveis</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-icon">🏠</span>
+        <div>
+          <h1>Monitor de Concorrência</h1>
+          <small>Método Imóveis</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="date-badge">📅 {{ data_hoje }}</span>
+        <button class="btn btn-primary" onclick="rodarAgora()">
+          ▶ Verificar Agora
+        </button>
+        <a href="/historico" class="btn btn-outline">📋 Histórico</a>
+        <a href="/logout" class="btn btn-outline" style="border-color:#FCA5A5;color:#DC2626" title="Sair">🔒 Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- CARDS DE ESTATÍSTICAS -->
+    <section class="stats-grid">
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">🆕</div>
+        <div class="stat-info">
+          <span class="stat-num">{{ stats.hoje }}</span>
+          <span class="stat-label">Novos Hoje</span>
+        </div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">🏘️</div>
+        <div class="stat-info">
+          <span class="stat-num">{{ stats.total }}</span>
+          <span class="stat-label">Total Monitorados</span>
+        </div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-info">
+          <span class="stat-num">{{ sites_monitorados|length }}</span>
+          <span class="stat-label">Sites Monitorados</span>
+        </div>
+      </div>
+      <div class="stat-card stat-orange">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <span class="stat-num" id="ultimo-check">—</span>
+          <span class="stat-label">Última Verificação</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOVOS HOJE -->
+    <section class="section">
+      <div class="section-header">
+        <h2>🆕 Novos Imóveis Detectados Hoje</h2>
+        <span class="badge badge-blue">{{ novos_hoje|length }} imóvel(is)</span>
+      </div>
+
+      {% if novos_hoje %}
+        {% set sites_novos = novos_hoje | groupby('site_nome') %}
+        {% for site_nome, imoveis in sites_novos %}
+        <div class="site-group">
+          <div class="site-group-header">
+            <span class="site-dot"></span>
+            <strong>{{ site_nome }}</strong>
+            <span class="badge badge-green">{{ imoveis|list|length }} novo(s)</span>
+          </div>
+          <div class="imoveis-grid">
+            {% for im in imoveis %}
+            <a href="{{ im.imovel_url }}" target="_blank" class="imovel-card new-card">
+              <div class="card-badge">NOVO</div>
+              <div class="card-icon">🏡</div>
+              <div class="card-info">
+                <p class="card-title">{{ im.titulo or 'Ver imóvel' }}</p>
+                <p class="card-url">{{ im.imovel_url | truncate(55, True, '...') }}</p>
+                <p class="card-date">{{ im.descoberto }}</p>
+              </div>
+              <div class="card-arrow">→</div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>Nenhum imóvel novo hoje</h3>
+          <p>Clique em <strong>"Verificar Agora"</strong> para rodar a verificação manualmente,<br>
+             ou aguarde a verificação automática diária.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- SITES MONITORADOS -->
+    <section class="section">
+      <div class="section-header">
+        <h2>📡 Sites Monitorados</h2>
+      </div>
+      <div class="sites-list">
+        {% for site in sites_monitorados %}
+        <div class="site-tag {% if site == 'Método Imóveis' %}site-tag-own{% endif %}">
+          {% if site == 'Método Imóveis' %}⭐{% else %}🏢{% endif %} {{ site }}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- DISTRIBUIÇÃO POR SITE -->
+    {% if stats.por_site %}
+    <section class="section">
+      <div class="section-header">
+        <h2>📊 Imóveis por Concorrente (total)</h2>
+      </div>
+      <div class="ranking">
+        {% for item in stats.por_site %}
+        <div class="ranking-row">
+          <span class="ranking-nome">{{ item.site_nome }}</span>
+          <div class="ranking-bar-wrap">
+            <div class="ranking-bar" style="width: {{ ((item.qtd / stats.total) * 100)|round|int if stats.total > 0 else 0 }}%"></div>
+          </div>
+          <span class="ranking-num">{{ item.qtd }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- MODAL RODANDO -->
+  <div id="modal-running" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="spinner"></div>
+      <h3>Verificando sites...</h3>
+      <p>Isso pode levar alguns minutos. O painel atualizará automaticamente.</p>
+    </div>
+  </div>
+
+  <script>
+    // Última verificação
+    fetch('/api/verificacoes')
+      .then(r => r.json())
+      .then(data => {
+        if (data.length > 0) {
+          const dt = data[0].data_hora;
+          const d = new Date(dt.replace(' ', 'T'));
+          document.getElementById('ultimo-check').textContent =
+            d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+        }
+      });
+
+    function rodarAgora() {
+      document.getElementById('modal-running').style.display = 'flex';
+      fetch('/rodar-agora', {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+          showToast(data.msg, data.ok ? 'success' : 'error');
+          // Recarregar após 90s
+          setTimeout(() => location.reload(), 90000);
+        })
+        .catch(() => {
+          document.getElementById('modal-running').style.display = 'none';
+          showToast('Erro ao iniciar verificação.', 'error');
+        });
+    }
+
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + type;
+      setTimeout(() => t.className = 'toast', 4000);
+    }
+  </script>
+</body>
+</html>
